@@ -10,7 +10,7 @@
 
 | | Link | Status |
 |--|------|--------|
-| 1 | <https://z-lib.fm> | ✅ |
+| 1 | <https://z-library.sk> | ✅ |
 | 2 | <https://1lib.sk> | ✅ |
 | 3 | <https://z-lib.sk> | ✅ |
 

@@ -181,7 +181,7 @@ TEMPLATE = r"""<!DOCTYPE html>
         <div class="section">
 {{L163}}
             <div class="links">
-                <a href="https://z-lib.fm/" target="_blank" rel="noopener noreferrer">z-lib.fm</a>
+                <a href="https://z-library.sk/" target="_blank" rel="noopener noreferrer">z-library.sk</a>
                 <a href="https://1lib.sk/" target="_blank" rel="noopener noreferrer">1lib.sk</a>
                 <a href="https://z-lib.sk/" target="_blank" rel="noopener noreferrer">z-lib.sk</a>
             </div>

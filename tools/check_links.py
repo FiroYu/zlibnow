@@ -17,7 +17,7 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 
 LINKS = [
-    "https://z-lib.fm/",
+    "https://z-library.sk/",
     "https://1lib.sk/",
     "https://z-lib.sk/",
     "https://z-library.ec/",
@@ -31,7 +31,7 @@ LINKS = [
 # connection resets on these hosts as WARN so the daily cron does not fail
 # on a false positive; DNS errors, timeouts and 5xx still FAIL.
 RESET_TOLERANT = {
-    "https://z-lib.fm/",
+    "https://z-library.sk/",
 }
 
 TIMEOUT = 20
