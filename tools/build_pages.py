@@ -14,6 +14,7 @@ language's JSON lacks that key the line is omitted entirely (used where
 only the root page has content, e.g. the legacy ?lang= redirect script).
 """
 
+import datetime
 import json
 import os
 import re
@@ -139,6 +140,9 @@ TEMPLATE = r"""<!DOCTYPE html>
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:image" content="https://zlibnow.com/og-image.png">
+    <!-- Preload the title font (latin subset covers "ZLibNow" on every page,
+         CJK falls back to system fonts via unicode-range). -->
+    <link rel="preload" href="/assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 {{L123}}
 </head>
 <body>
@@ -332,6 +336,30 @@ def render(lang, data):
     return "\n".join(out)
 
 
+def refresh_sitemap_lastmod():
+    """Stamp every <lastmod> in sitemap.xml with the build date.
+
+    All pages are generated from one shared template, so any rebuild
+    changes every page together; a single build-date stamp is accurate.
+    File is left untouched when dates already match (idempotent).
+    """
+    path = os.path.join(ROOT, "sitemap.xml")
+    with open(path, encoding="utf-8") as f:
+        xml = f.read()
+    today = datetime.date.today().isoformat()
+    new_xml, count = re.subn(r"<lastmod>[^<]*</lastmod>",
+                             "<lastmod>" + today + "</lastmod>", xml)
+    if count == 0:
+        print("sitemap: no <lastmod> found, left unchanged")
+        return
+    if new_xml == xml:
+        print("sitemap lastmod already", today)
+        return
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(new_xml)
+    print("sitemap lastmod ->", today, "(" + str(count), "urls)")
+
+
 def main():
     for lang in LANGS:
         with open(os.path.join(HERE, "pages_data", lang + ".json"), encoding="utf-8") as f:
@@ -344,6 +372,7 @@ def main():
         with open(os.path.join(ROOT, rel), "w", encoding="utf-8", newline="") as f:
             f.write(html)
         print("wrote", rel, len(html), "bytes")
+    refresh_sitemap_lastmod()
 
 
 if __name__ == "__main__":

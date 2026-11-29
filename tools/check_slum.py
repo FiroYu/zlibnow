@@ -1,0 +1,77 @@
+# -*- coding: utf-8 -*-
+"""Cross-check published Z-Library domains against the SLUM monitor.
+
+SLUM (https://open-slum.org) is the community uptime monitor for shadow
+library domains. Every main domain published on zlibnow.com must appear
+there with a status that is not down. A domain that disappears from SLUM
+has likely been dropped or seized (z-lib.fm disappeared in 2026-11; this
+check exists to catch that case automatically).
+
+Exit codes: 0 = all published domains are listed and not down,
+1 = SLUM unreachable, empty result, or at least one domain missing/down.
+
+z-library.ec is intentionally exempt: it is a regional (IT/FR/ES) domain
+and is not part of the SLUM monitor.
+"""
+import re
+import sys
+import urllib.request
+
+SLUM_URL = "https://open-slum.org/zlibrary.html"
+
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+
+# Domains published as main access links on zlibnow.com that SLUM monitors.
+REQUIRED = [
+    "z-library.sk",
+    "z-lib.sk",
+    "1lib.sk",
+    "go-to-library.sk",
+]
+
+BAD_STATUSES = {"down", "timeout", "unknown"}
+
+# Each monitored domain is an anchor followed by its nearest status badge.
+PAIR = re.compile(r'href="https://([a-z0-9.-]+)"[^>]*>.*?status-badge (\w+)', re.S)
+
+TIMEOUT = 30
+
+
+def fetch_slum_statuses() -> dict:
+    """Return {domain: status} parsed from the SLUM Z-Library page."""
+    req = urllib.request.Request(SLUM_URL, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+        html = resp.read().decode("utf-8", "replace")
+    return dict(PAIR.findall(html))
+
+
+def main() -> int:
+    try:
+        statuses = fetch_slum_statuses()
+    except Exception as e:  # network error, DNS, TLS, HTTP error
+        print("FAIL  cannot reach SLUM monitor:", str(e)[:100])
+        print("      URL:", SLUM_URL)
+        return 1
+    if not statuses:
+        print("FAIL  SLUM page returned no domain/status pairs. "
+              "The page layout may have changed; update the PAIR regex.")
+        return 1
+
+    failed = False
+    for domain in REQUIRED:
+        status = statuses.get(domain)
+        if status is None:
+            print("FAIL  %-22s not listed on SLUM (dropped or seized?)"
+                  % domain)
+            failed = True
+        elif status.lower() in BAD_STATUSES:
+            print("FAIL  %-22s SLUM status: %s" % (domain, status))
+            failed = True
+        else:
+            print("OK    %-22s SLUM status: %s" % (domain, status))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
