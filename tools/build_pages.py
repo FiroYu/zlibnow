@@ -9,6 +9,10 @@ Edit either, then regenerate all pages from the repo root:
 
     py tools/build_pages.py
 
+Verify committed pages match the generator (CI drift guard, changes nothing):
+
+    py tools/build_pages.py --check
+
 A {{Lnnn}} placeholder stands for line n of the generated page. If a
 language's JSON lacks that key the line is omitted entirely (used where
 only the root page has content, e.g. the legacy ?lang= redirect script).
@@ -18,6 +22,7 @@ import datetime
 import json
 import os
 import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -336,44 +341,101 @@ def render(lang, data):
     return "\n".join(out)
 
 
-def refresh_sitemap_lastmod():
-    """Stamp every <lastmod> in sitemap.xml with the build date.
+def render_page(lang):
+    """Load one language's data and return its rendered HTML."""
+    with open(os.path.join(HERE, "pages_data", lang + ".json"), encoding="utf-8") as f:
+        data = json.load(f)
+    if lang == "en":
+        missing = [k for k in PLACEHOLDER_KEYS if k not in data]
+        assert not missing, ("en data missing keys", missing)
+    return render(lang, data)
 
-    All pages are generated from one shared template, so any rebuild
-    changes every page together; a single build-date stamp is accurate.
-    File is left untouched when dates already match (idempotent).
+
+def rel_to_url(rel):
+    if rel == "index.html":
+        return "https://zlibnow.com/"
+    return "https://zlibnow.com/" + rel.split("/")[0] + "/"
+
+
+def refresh_sitemap_lastmod(changed_rels):
+    """Stamp <lastmod> only for URLs whose page content changed this build.
+
+    Per-page stamping keeps lastmod meaningful when only one locale's data
+    changes. Idempotent: dates that already match are left untouched.
     """
+    if not changed_rels:
+        print("sitemap: no pages changed, lastmod untouched")
+        return
     path = os.path.join(ROOT, "sitemap.xml")
     with open(path, encoding="utf-8") as f:
         xml = f.read()
     today = datetime.date.today().isoformat()
-    new_xml, count = re.subn(r"<lastmod>[^<]*</lastmod>",
-                             "<lastmod>" + today + "</lastmod>", xml)
-    if count == 0:
-        print("sitemap: no <lastmod> found, left unchanged")
-        return
-    if new_xml == xml:
-        print("sitemap lastmod already", today)
+    stamped = 0
+    for rel in sorted(changed_rels):
+        url = rel_to_url(rel)
+        new_xml, n = re.subn(
+            "(" + re.escape(url) + r"</loc>\s*<lastmod>)[^<]*(</lastmod>)",
+            r"\g<1>" + today + r"\g<2>", xml)
+        if n:
+            xml = new_xml
+            stamped += n
+    if stamped == 0:
+        print("sitemap: no matching <lastmod> entries found, left unchanged")
         return
     with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(new_xml)
-    print("sitemap lastmod ->", today, "(" + str(count), "urls)")
+        f.write(xml)
+    print("sitemap lastmod ->", today, "(" + str(stamped), "changed urls)")
 
 
-def main():
+def check_mode():
+    """Verify committed pages match the generator (drift guard).
+
+    Exit codes: 0 = all pages byte-identical to a fresh render and every
+    JSON-LD block parses, 1 = drift or invalid JSON-LD found.
+    """
+    problems = []
     for lang in LANGS:
-        with open(os.path.join(HERE, "pages_data", lang + ".json"), encoding="utf-8") as f:
-            data = json.load(f)
-        if lang == "en":
-            missing = [k for k in PLACEHOLDER_KEYS if k not in data]
-            assert not missing, ("en data missing keys", missing)
-        html = render(lang, data)
         rel = "index.html" if lang == "en" else lang + "/index.html"
-        with open(os.path.join(ROOT, rel), "w", encoding="utf-8", newline="") as f:
-            f.write(html)
-        print("wrote", rel, len(html), "bytes")
-    refresh_sitemap_lastmod()
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+            current = f.read()
+        html = render_page(lang)
+        if html != current:
+            problems.append(rel + ": differs from generator output")
+        for i, m in enumerate(re.finditer(
+                r"<script type=\"application/ld\+json\">(.*?)</script>",
+                current, re.S)):
+            try:
+                json.loads(m.group(1))
+            except ValueError as e:
+                problems.append(f"{rel}: JSON-LD block {i + 1} invalid: {e}")
+    if problems:
+        for p in problems:
+            print("CHECK FAIL", p)
+        return 1
+    print("check ok:", len(LANGS), "pages match generator, JSON-LD valid")
+    return 0
+
+
+def main(argv):
+    if "--check" in argv:
+        return check_mode()
+    changed = []
+    for lang in LANGS:
+        html = render_page(lang)
+        rel = "index.html" if lang == "en" else lang + "/index.html"
+        path = os.path.join(ROOT, rel)
+        with open(path, encoding="utf-8") as f:
+            previous = f.read()
+        if html != previous:
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(html)
+            changed.append(rel)
+            print("wrote", rel, len(html), "bytes")
+        else:
+            print("unchanged", rel)
+    refresh_sitemap_lastmod(changed)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv[1:]))

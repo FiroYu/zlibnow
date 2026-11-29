@@ -13,22 +13,22 @@ Exit codes: 0 = all published domains are listed and not down,
 z-library.ec is intentionally exempt: it is a regional (IT/FR/ES) domain
 and is not part of the SLUM monitor.
 """
+import json
+import os
 import re
 import sys
 import urllib.request
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 SLUM_URL = "https://open-slum.org/zlibrary.html"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 
 # Domains published as main access links on zlibnow.com that SLUM monitors.
-REQUIRED = [
-    "z-library.sk",
-    "z-lib.sk",
-    "1lib.sk",
-    "go-to-library.sk",
-]
+# Single source of truth: tools/domains.json.
+with open(os.path.join(HERE, "domains.json"), encoding="utf-8") as _f:
+    REQUIRED = json.load(_f)["slum_monitored"]
 
 BAD_STATUSES = {"down", "timeout", "unknown"}
 

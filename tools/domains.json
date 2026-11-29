@@ -1,0 +1,29 @@
+{
+  "browser": [
+    "https://z-library.sk/",
+    "https://1lib.sk/",
+    "https://z-lib.sk/"
+  ],
+  "regional": [
+    "https://z-library.ec/"
+  ],
+  "tools": [
+    "https://go-to-library.sk/",
+    "https://www.torproject.org/download/"
+  ],
+  "onion": [
+    "http://bookszlibb74ugqojhzhg2a63w5i2atv5bqarulgczawnbmsb6s6qead.onion/",
+    "http://loginzlib2vrak5zzpcocc3ouizykn6k5qecgj2tzlnab5wcbqhembyd.onion/"
+  ],
+  "fake": [
+    "z-lib.io",
+    "z-lib.id",
+    "zlibrary.to"
+  ],
+  "slum_monitored": [
+    "z-library.sk",
+    "z-lib.sk",
+    "1lib.sk",
+    "go-to-library.sk"
+  ]
+}

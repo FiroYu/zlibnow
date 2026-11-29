@@ -11,19 +11,29 @@ Onion links cannot be checked from CI (no Tor) and are intentionally omitted.
 """
 import sys
 import urllib.error
+import json
+import os
+import urllib.parse
 import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 
-LINKS = [
-    "https://z-library.sk/",
-    "https://1lib.sk/",
-    "https://z-lib.sk/",
-    "https://z-library.ec/",
-    "https://go-to-library.sk/",
-    "https://www.torproject.org/download/",
-]
+# Single source of truth for published domains (see tools/domains.json).
+with open(os.path.join(HERE, "domains.json"), encoding="utf-8") as _f:
+    MANIFEST = json.load(_f)
+
+LINKS = MANIFEST["browser"] + MANIFEST["regional"] + MANIFEST["tools"]
+
+# A check passes only when the final response comes from the expected host
+# or from another published host. A seized or parked domain that redirects
+# visitors elsewhere therefore FAILs instead of looking alive.
+OFFICIAL_HOSTS = {
+    urllib.parse.urlsplit(u).netloc.lower()
+    for u in MANIFEST["browser"] + MANIFEST["regional"] + MANIFEST["tools"]
+}
 
 # DiamWall (the WAF in front of these hosts) resets TCP connections from
 # cloud-provider IP ranges, including GitHub Actions runners, while real
@@ -38,14 +48,26 @@ TIMEOUT = 20
 ATTEMPTS = 2
 
 
+def _registrable(host: str) -> str:
+    """Approximate registrable domain as the last two labels.
+
+    Good enough for the hosts in domains.json; none of them use
+    multi-label public suffixes like co.uk.
+    """
+    parts = host.split(".")
+    return ".".join(parts[-2:]) if len(parts) >= 2 else host
+
+
 def check(url: str) -> tuple[str, str]:
     """Return (status, detail): status in OK / WARN / FAIL."""
     last_err = ""
     for attempt in range(1, ATTEMPTS + 1):
         req = urllib.request.Request(url, headers={"User-Agent": UA})
+        final_host = None  # set only when a response object is returned
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
                 code = resp.code
+                final_host = urllib.parse.urlsplit(resp.geturl()).netloc.lower()
         except urllib.error.HTTPError as e:
             code = e.code
             last_err = f"HTTP {e.code}"
@@ -60,6 +82,12 @@ def check(url: str) -> tuple[str, str]:
                 return "WARN", "connection reset (WAF blocks CI IPs — verify in a real browser)"
             return "FAIL", last_err
         if code < 400:
+            if final_host is not None:
+                expected_host = urllib.parse.urlsplit(url).netloc.lower()
+                same_org = final_host == expected_host or final_host.endswith(
+                    "." + _registrable(expected_host))
+                if not same_org and final_host not in OFFICIAL_HOSTS:
+                    return "FAIL", f"redirected to untrusted host {final_host}"
             return "OK", f"HTTP {code}"
         if code in (403, 429):
             return "WARN", f"HTTP {code} (geo/bot block — verify in a real browser)"
