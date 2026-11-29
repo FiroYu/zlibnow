@@ -1,3 +1,7 @@
+// JS is available: lift the no-js fallback (FAQ answers force-expanded
+// via CSS) back to collapsed accordion behavior.
+document.documentElement.classList.remove('no-js');
+
 // Announce short status text to screen readers via a polite live region.
 // The region is created on first use; visual button state alone is not
 // announced by screen readers.
@@ -94,11 +98,14 @@ document.querySelectorAll('.faq-question').forEach(function(q) {
                 }, 1600);
             }).catch(function() {
                 announceCopyStatus('Copy failed');
-                // Last resort: pre-select the URL text so the user can copy manually
+                // Last resort: pre-select the URL text so the user can copy
+                // manually. The first child is the URL text node; selecting
+                // the whole anchor would include the "Backup" tag span and
+                // produce an unusable string.
                 var link = btn.parentElement.querySelector('.tor-link');
-                if (link && window.getSelection) {
+                if (link && link.firstChild && window.getSelection) {
                     var range = document.createRange();
-                    range.selectNodeContents(link);
+                    range.selectNodeContents(link.firstChild);
                     var sel = window.getSelection();
                     sel.removeAllRanges();
                     sel.addRange(range);

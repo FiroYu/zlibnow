@@ -25,6 +25,7 @@ import json
 import os
 import re
 import sys
+from urllib.parse import urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -357,15 +358,16 @@ def apply_csp(html):
     the ?lang= redirect) is hashed per the CSP spec and allowed explicitly;
     JSON-LD data blocks carry a type attribute, never execute and need no
     entry. The hash is recomputed on every build, so edited inline scripts
-    cannot silently break the policy.
+    cannot silently break the policy. The meta is placed right after <head>
+    so the policy is parsed before any executable element; a meta CSP only
+    governs content that follows it.
     """
     hashes = []
     for m in re.finditer(r"<script>(.*?)</script>", html, re.S):
         digest = hashlib.sha256(m.group(1).encode("utf-8")).digest()
         hashes.append("'sha256-" + base64.b64encode(digest).decode() + "'")
     meta = CSP_META.format(hashes=" ".join(hashes))
-    return html.replace('<meta charset="UTF-8">',
-                        '<meta charset="UTF-8">\n    ' + meta, 1)
+    return html.replace("<head>\n", "<head>\n" + meta + "\n", 1)
 
 
 def render_page(lang):
@@ -417,9 +419,24 @@ def refresh_sitemap_lastmod(changed_rels):
 def check_mode():
     """Verify committed pages match the generator (drift guard).
 
-    Exit codes: 0 = all pages byte-identical to a fresh render and every
-    JSON-LD block parses, 1 = drift or invalid JSON-LD found.
+    Also checks that every absolute http(s) link on every page points at a
+    host from tools/domains.json (plus torproject.org), and that every
+    published browser/regional/onion URL appears on the English page — so a
+    stale or mistyped link cannot go unmonitored by the CI checkers, which
+    build their target lists from the same manifest.
+
+    Exit codes: 0 = all pages byte-identical to a fresh render, JSON-LD
+    parses, links consistent with the manifest; 1 = any violation.
     """
+    with open(os.path.join(HERE, "domains.json"), encoding="utf-8") as f:
+        manifest = json.load(f)
+    manifest_urls = (manifest["browser"] + manifest["regional"]
+                     + manifest["tools"] + manifest["onion"])
+    allowed_hosts = {urlsplit(u).netloc.lower() for u in manifest_urls}
+    allowed_hosts.update({"torproject.org", "www.torproject.org",
+                          "zlibnow.com", "www.zlibnow.com"})
+    required_hrefs = [f'href="{u}"' for u in manifest_urls]
+
     problems = []
     for lang in LANGS:
         rel = "index.html" if lang == "en" else lang + "/index.html"
@@ -435,11 +452,24 @@ def check_mode():
                 json.loads(m.group(1))
             except ValueError as e:
                 problems.append(f"{rel}: JSON-LD block {i + 1} invalid: {e}")
+        for m in re.finditer(r'href="(https?://[^"]+)"', current):
+            host = urlsplit(m.group(1)).netloc.lower()
+            if host not in allowed_hosts:
+                problems.append(f"{rel}: external link to "
+                                f"unlisted host {host}: {m.group(1)}")
+    en_rel = "index.html"
+    with open(os.path.join(ROOT, en_rel), encoding="utf-8") as f:
+        en_html = f.read()
+    for href in required_hrefs:
+        if href not in en_html:
+            problems.append(f"{en_rel}: manifest URL missing from page: "
+                            + href)
     if problems:
         for p in problems:
             print("CHECK FAIL", p)
         return 1
-    print("check ok:", len(LANGS), "pages match generator, JSON-LD valid")
+    print("check ok:", len(LANGS), "pages match generator, JSON-LD valid, "
+          "links consistent with manifest")
     return 0
 
 

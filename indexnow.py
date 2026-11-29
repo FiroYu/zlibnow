@@ -7,6 +7,7 @@ Exit codes: 0 = at least one endpoint accepted the submission,
 1 = every endpoint failed (or no URLs found).
 """
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -14,7 +15,10 @@ import urllib.request
 API_KEY = "60a2cf10501541765be9c51c879bebd4"
 HOST = "zlibnow.com"
 
-with open("sitemap.xml", encoding="utf-8") as f:
+# Resolve relative to this script so the caller's working directory does
+# not matter.
+SITEMAP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sitemap.xml")
+with open(SITEMAP, encoding="utf-8") as f:
     URLS = re.findall(r"<loc>([^<]+)</loc>", f.read())
 if not URLS:
     print("[ERR] no <loc> URLs found in sitemap.xml")

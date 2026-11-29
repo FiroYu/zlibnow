@@ -1,5 +1,5 @@
 {
- "L002": "<html lang=\"en\">",
+ "L002": "<html lang=\"en\" class=\"no-js\">",
  "L004": "<script>",
  "L005": "    // Redirect old ?lang=xx URLs to new subdirectory structure",
  "L006": "    (function() {",

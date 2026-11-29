@@ -67,7 +67,8 @@ def check(url: str) -> tuple[str, str]:
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
                 code = resp.code
-                final_host = urllib.parse.urlsplit(resp.geturl()).netloc.lower()
+                resp_url = resp.geturl()
+                final_host = urllib.parse.urlsplit(resp_url).netloc.lower()
         except urllib.error.HTTPError as e:
             code = e.code
             last_err = f"HTTP {e.code}"
@@ -83,6 +84,10 @@ def check(url: str) -> tuple[str, str]:
             return "FAIL", last_err
         if code < 400:
             if final_host is not None:
+                final_scheme = urllib.parse.urlsplit(resp_url).scheme.lower()
+                if final_scheme != "https":
+                    return "FAIL", f"downgraded to {final_scheme}:// at " \
+                                   f"{final_host}"
                 expected_host = urllib.parse.urlsplit(url).netloc.lower()
                 same_org = final_host == expected_host or final_host.endswith(
                     "." + _registrable(expected_host))

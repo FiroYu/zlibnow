@@ -32,18 +32,46 @@ with open(os.path.join(HERE, "domains.json"), encoding="utf-8") as _f:
 
 BAD_STATUSES = {"down", "timeout", "unknown"}
 
-# Each monitored domain is an anchor followed by its nearest status badge.
-PAIR = re.compile(r'href="https://([a-z0-9.-]+)"[^>]*>.*?status-badge (\w+)', re.S)
+# Each status row pairs one domain anchor with one badge. The badge must
+# appear between this domain's anchor and the next domain anchor, so a
+# missing badge in one row can never steal the next row's badge (the old
+# single regex with re.S could cross row boundaries and mis-assign
+# statuses). Non-domain anchors (e.g. the github footer) are also treated
+# as boundaries, which is harmless: they end the previous search interval.
+HREF = re.compile(r'href="https://([a-z0-9.-]+)/?"')
+BADGE = re.compile(r'status-badge (\w+)')
 
 TIMEOUT = 30
 
 
+def parse_slum_statuses(html: str) -> dict:
+    """Return {domain: status} pairing each domain with its row-local badge.
+
+    Raises ValueError on duplicate status rows (ambiguous page markup).
+    """
+    hrefs = list(HREF.finditer(html))
+    statuses = {}
+    for i, m in enumerate(hrefs):
+        domain = m.group(1).lower()
+        end = hrefs[i + 1].start() if i + 1 < len(hrefs) else len(html)
+        badge = BADGE.search(html, m.end(), end)
+        if not badge:
+            continue  # anchor without a badge carries no status information
+        if domain in statuses:
+            raise ValueError(f"duplicate status rows for {domain}")
+        statuses[domain] = badge.group(1)
+    return statuses
+
+
 def fetch_slum_statuses() -> dict:
-    """Return {domain: status} parsed from the SLUM Z-Library page."""
+    """Return {domain: status} parsed from the SLUM Z-Library page.
+
+    Raises ValueError on duplicate status rows (ambiguous page markup).
+    """
     req = urllib.request.Request(SLUM_URL, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
         html = resp.read().decode("utf-8", "replace")
-    return dict(PAIR.findall(html))
+    return parse_slum_statuses(html)
 
 
 def main() -> int:

@@ -582,6 +582,11 @@
             justify-content: center;
             align-items: center;
             padding: 2rem;
+            /* overflow-y + the card's margin:auto keep the close button
+               reachable when the card is taller than the viewport: flex
+               centering alone clips both ends and the button sits after
+               the instructions. */
+            overflow-y: auto;
         }
 
         .wechat-overlay.active {
@@ -597,6 +602,9 @@
             width: 100%;
             text-align: center;
             position: relative;
+            /* margin:auto inside the scrollable overlay centers the card
+               when it fits and allows scrolling when it does not. */
+            margin: auto;
         }
 
         .wechat-card .arrow {
@@ -839,7 +847,12 @@
             padding: 0 1rem;
             max-height: 0;
             overflow: hidden;
-            transition: max-height 0.3s ease, padding 0.3s ease;
+            /* max-height:0 alone leaves the text in the accessibility tree;
+               visibility removes collapsed answers from screen readers and
+               transitions discretely so the open animation still works. */
+            visibility: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease,
+                visibility 0.3s;
             font-size: 0.875rem;
             line-height: 1.7;
             color: #555;
@@ -847,4 +860,13 @@
         .faq-item.active .faq-answer {
             padding: 0.75rem 1rem;
             max-height: 600px;
+            visibility: visible;
+        }
+
+        /* Without JavaScript the accordion cannot expand, so reveal every
+           answer to screen readers and no-JS readers alike. */
+        .no-js .faq-answer {
+            max-height: none;
+            visibility: visible;
+            padding: 0.75rem 1rem;
         }
