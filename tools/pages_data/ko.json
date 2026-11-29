@@ -44,7 +44,7 @@
  "L173": "                <a href=\"https://go-to-library.sk/#browser_extensions_tab\" target=\"_blank\" rel=\"noopener noreferrer\">Firefox 확장 <span class=\"tag tag-green\">Auto</span></a>",
  "L175": "            <p class=\"note\">중국 사용자: 위의 링크를 VPN과 함께 사용하세요.</p>",
  "L180": "            <h2 class=\"section-title-green\">Tor 액세스</h2>",
- "L182": "                다운로드 <a href=\"https://www.torproject.org/download/\" style=\"color: #000; text-decoration: underline; font-weight: 700;\" target=\"_blank\" rel=\"noopener noreferrer\">Tor Browser</a>, 후 방문:",
+ "L182": "                <a href=\"https://www.torproject.org/download/\" target=\"_blank\" rel=\"noopener noreferrer\">Tor Browser</a>를 다운로드한 후, 다음 주소로 방문하세요:",
  "L184": "            <div class=\"tor-row\"><a class=\"tor-link\" href=\"http://bookszlibb74ugqojhzhg2a63w5i2atv5bqarulgczawnbmsb6s6qead.onion/\" target=\"_blank\" rel=\"noopener noreferrer\">bookszlibb74ugqojhzhg2a63w5i2atv5bqarulgczawnbmsb6s6qead.onion</a><button type=\"button\" class=\"copy-btn\" data-copy=\"http://bookszlibb74ugqojhzhg2a63w5i2atv5bqarulgczawnbmsb6s6qead.onion/\" data-copied=\"복사됨!\">복사</button></div>",
  "L185": "            <div class=\"tor-row\"><a class=\"tor-link\" href=\"http://loginzlib2vrak5zzpcocc3ouizykn6k5qecgj2tzlnab5wcbqhembyd.onion/\" target=\"_blank\" rel=\"noopener noreferrer\">loginzlib2vrak5zzpcocc3ouizykn6k5qecgj2tzlnab5wcbqhembyd.onion <span class=\"tag tag-blue\">백업</span></a><button type=\"button\" class=\"copy-btn\" data-copy=\"http://loginzlib2vrak5zzpcocc3ouizykn6k5qecgj2tzlnab5wcbqhembyd.onion/\" data-copied=\"복사됨!\">복사</button></div>",
  "L190": "            <h2 class=\"section-title-yellow\">앱 및 Telegram 봇</h2>",

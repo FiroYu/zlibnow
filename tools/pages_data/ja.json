@@ -44,7 +44,7 @@
  "L173": "                <a href=\"https://go-to-library.sk/#browser_extensions_tab\" target=\"_blank\" rel=\"noopener noreferrer\">Firefox 拡張機能 <span class=\"tag tag-green\">Auto</span></a>",
  "L175": "            <p class=\"note\">中国からのユーザー：上記のリンクをVPNと併用してください。</p>",
  "L180": "            <h2 class=\"section-title-green\">Tor アクセス</h2>",
- "L182": "                ダウンロード <a href=\"https://www.torproject.org/download/\" style=\"color: #000; text-decoration: underline; font-weight: 700;\" target=\"_blank\" rel=\"noopener noreferrer\">Tor Browser</a>, してから訪問：",
+ "L182": "                <a href=\"https://www.torproject.org/download/\" target=\"_blank\" rel=\"noopener noreferrer\">Tor Browser</a> をダウンロードしてから、次のアドレスにアクセスしてください：",
  "L184": "            <div class=\"tor-row\"><a class=\"tor-link\" href=\"http://bookszlibb74ugqojhzhg2a63w5i2atv5bqarulgczawnbmsb6s6qead.onion/\" target=\"_blank\" rel=\"noopener noreferrer\">bookszlibb74ugqojhzhg2a63w5i2atv5bqarulgczawnbmsb6s6qead.onion</a><button type=\"button\" class=\"copy-btn\" data-copy=\"http://bookszlibb74ugqojhzhg2a63w5i2atv5bqarulgczawnbmsb6s6qead.onion/\" data-copied=\"コピーしました\">コピー</button></div>",
  "L185": "            <div class=\"tor-row\"><a class=\"tor-link\" href=\"http://loginzlib2vrak5zzpcocc3ouizykn6k5qecgj2tzlnab5wcbqhembyd.onion/\" target=\"_blank\" rel=\"noopener noreferrer\">loginzlib2vrak5zzpcocc3ouizykn6k5qecgj2tzlnab5wcbqhembyd.onion <span class=\"tag tag-blue\">バックアップ</span></a><button type=\"button\" class=\"copy-btn\" data-copy=\"http://loginzlib2vrak5zzpcocc3ouizykn6k5qecgj2tzlnab5wcbqhembyd.onion/\" data-copied=\"コピーしました\">コピー</button></div>",
  "L190": "            <h2 class=\"section-title-yellow\">アプリと Telegram ボット</h2>",

@@ -518,6 +518,15 @@
             font-weight: 600;
         }
 
+        /* Replaces the inline style that used to sit in the localized
+           Tor-intro strings (inline style attributes break under a CSP
+           without 'unsafe-inline'). */
+        .tor-intro a {
+            color: #000;
+            text-decoration: underline;
+            font-weight: 700;
+        }
+
         .warning-note {
             font-size: 0.9rem;
             margin-top: 0.75rem;

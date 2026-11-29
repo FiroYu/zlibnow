@@ -55,7 +55,7 @@
  "L173": "                <a href=\"https://go-to-library.sk/#browser_extensions_tab\" target=\"_blank\" rel=\"noopener noreferrer\">Firefox Extension <span class=\"tag tag-green\">Auto</span></a>",
  "L175": "            <p class=\"note\">China users: Use any link above with a VPN.</p>",
  "L180": "            <h2 class=\"section-title-green\">Tor Access</h2>",
- "L182": "                Download <a href=\"https://www.torproject.org/download/\" style=\"color: #000; text-decoration: underline; font-weight: 700;\" target=\"_blank\" rel=\"noopener noreferrer\">Tor Browser</a>, then visit:",
+ "L182": "                Download <a href=\"https://www.torproject.org/download/\" target=\"_blank\" rel=\"noopener noreferrer\">Tor Browser</a>, then visit:",
  "L184": "            <div class=\"tor-row\"><a class=\"tor-link\" href=\"http://bookszlibb74ugqojhzhg2a63w5i2atv5bqarulgczawnbmsb6s6qead.onion/\" target=\"_blank\" rel=\"noopener noreferrer\">bookszlibb74ugqojhzhg2a63w5i2atv5bqarulgczawnbmsb6s6qead.onion</a><button type=\"button\" class=\"copy-btn\" data-copy=\"http://bookszlibb74ugqojhzhg2a63w5i2atv5bqarulgczawnbmsb6s6qead.onion/\" data-copied=\"Copied!\">Copy</button></div>",
  "L185": "            <div class=\"tor-row\"><a class=\"tor-link\" href=\"http://loginzlib2vrak5zzpcocc3ouizykn6k5qecgj2tzlnab5wcbqhembyd.onion/\" target=\"_blank\" rel=\"noopener noreferrer\">loginzlib2vrak5zzpcocc3ouizykn6k5qecgj2tzlnab5wcbqhembyd.onion <span class=\"tag tag-blue\">Backup</span></a><button type=\"button\" class=\"copy-btn\" data-copy=\"http://loginzlib2vrak5zzpcocc3ouizykn6k5qecgj2tzlnab5wcbqhembyd.onion/\" data-copied=\"Copied!\">Copy</button></div>",
  "L190": "            <h2 class=\"section-title-yellow\">Apps & Telegram Bot</h2>",
