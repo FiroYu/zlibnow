@@ -13,6 +13,7 @@
     </script>
     
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JQySnagpv9ka9AER0oG0E9QdSG8khT0XLHbaQh63IEQ='; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
     <!-- Analytics slot (no-cookie only): paste your provider snippet here,
          then run `py tools/build_pages.py`. See README "Analytics". -->
 
@@ -23,7 +24,6 @@
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <title>ZLibNow - Verified Z-Library Access Links | Safe & Working</title>
     <meta name="description" content="Access Z-Library safely with verified links. Download millions of free ebooks, textbooks, and articles. Avoid fake sites and phishing attempts.">
-    <meta name="keywords" content="Z-Library, z-library, zlib, free ebooks, download books, textbook, access links, tor, onion, verified links, updated, safe download">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://zlibnow.com/">
     <!-- hreflang tags for international SEO -->
@@ -57,7 +57,7 @@
     "@type": "WebSite",
     "name": "ZLibNow",
     "url": "https://zlibnow.com/",
-    "description": "Verified links to access the real Z-Library. Avoid fake sites and phishing attempts.",
+    "description": "Access Z-Library safely with verified links. Download millions of free ebooks, textbooks, and articles. Avoid fake sites and phishing attempts.",
     "inLanguage": "en"
 }
     </script>
@@ -137,7 +137,7 @@
 <div class="container">
         <main>
                 <div class="lang-switcher">
-            <select onchange="location.href=this.value" aria-label="Select language">
+            <select aria-label="Select language">
             <option value="/" selected>English</option>
             <option value="/zh/">中文</option>
             <option value="/es/">Español</option>

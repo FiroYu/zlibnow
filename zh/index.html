@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' ; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
     <!-- Analytics slot (no-cookie only): paste your provider snippet here,
          then run `py tools/build_pages.py`. See README "Analytics". -->
 
@@ -12,7 +13,6 @@
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <title>Z-Library入口链接 - 免费电子书下载 | 安全验证</title>
     <meta name="description" content="Z-Library入口链接，经过安全验证。免费下载数百万本电子书、教材、学术论文和期刊。提供Tor洋葱链接，避免假冒网站，保护您的账号和隐私安全。">
-    <meta name="keywords" content="Z-Library, z-library, 免费电子书, 电子书下载, 教材下载, 入口链接, 安全下载, tor, 洋葱链接, 图书馆, 免费书籍, 论文下载">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://zlibnow.com/zh/">
     <!-- hreflang tags for international SEO -->
@@ -46,7 +46,7 @@
     "@type": "WebSite",
     "name": "ZLibNow",
     "url": "https://zlibnow.com/zh/",
-    "description": "Verified links to access the real Z-Library. Avoid fake sites and phishing attempts.",
+    "description": "Z-Library入口链接，经过安全验证。免费下载数百万本电子书、教材、学术论文和期刊。提供Tor洋葱链接，避免假冒网站，保护您的账号和隐私安全。",
     "inLanguage": "zh"
 }
     </script>
@@ -126,7 +126,7 @@
 <div class="container">
         <main>
                 <div class="lang-switcher">
-            <select onchange="location.href=this.value" aria-label="Select language">
+            <select aria-label="Select language">
             <option value="/">English</option>
             <option value="/zh/" selected>中文</option>
             <option value="/es/">Español</option>

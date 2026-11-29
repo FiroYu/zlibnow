@@ -18,7 +18,9 @@ language's JSON lacks that key the line is omitted entirely (used where
 only the root page has content, e.g. the legacy ?lang= redirect script).
 """
 
+import base64
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -54,7 +56,6 @@ TEMPLATE = r"""<!DOCTYPE html>
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 {{L030}}
 {{L031}}
-{{L032}}
     <meta name="robots" content="index, follow">
 {{L034}}
     <!-- hreflang tags for international SEO -->
@@ -88,7 +89,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     "@type": "WebSite",
     "name": "ZLibNow",
 {{L065}}
-    "description": "Verified links to access the real Z-Library. Avoid fake sites and phishing attempts.",
+{{L086}}
 {{L067}}
 }
     </script>
@@ -168,7 +169,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <div class="container">
         <main>
                 <div class="lang-switcher">
-            <select onchange="location.href=this.value" aria-label="Select language">
+            <select aria-label="Select language">
 {{L144}}
 {{L145}}
 {{L146}}
@@ -341,6 +342,32 @@ def render(lang, data):
     return "\n".join(out)
 
 
+CSP_META = ('<meta http-equiv="Content-Security-Policy" '
+            'content="default-src \'self\'; script-src \'self\' {hashes}; '
+            'style-src \'self\'; img-src \'self\' data:; font-src \'self\'; '
+            'object-src \'none\'; base-uri \'self\'; form-action \'none\'; '
+            'frame-src \'none\'">')
+
+
+def apply_csp(html):
+    """Inject a CSP meta tag allowing exactly this render's inline scripts.
+
+    GitHub Pages cannot set HTTP response headers, so the policy ships as a
+    <meta> tag. Every bare <script> block in the rendered page (today only
+    the ?lang= redirect) is hashed per the CSP spec and allowed explicitly;
+    JSON-LD data blocks carry a type attribute, never execute and need no
+    entry. The hash is recomputed on every build, so edited inline scripts
+    cannot silently break the policy.
+    """
+    hashes = []
+    for m in re.finditer(r"<script>(.*?)</script>", html, re.S):
+        digest = hashlib.sha256(m.group(1).encode("utf-8")).digest()
+        hashes.append("'sha256-" + base64.b64encode(digest).decode() + "'")
+    meta = CSP_META.format(hashes=" ".join(hashes))
+    return html.replace('<meta charset="UTF-8">',
+                        '<meta charset="UTF-8">\n    ' + meta, 1)
+
+
 def render_page(lang):
     """Load one language's data and return its rendered HTML."""
     with open(os.path.join(HERE, "pages_data", lang + ".json"), encoding="utf-8") as f:
@@ -398,7 +425,7 @@ def check_mode():
         rel = "index.html" if lang == "en" else lang + "/index.html"
         with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
             current = f.read()
-        html = render_page(lang)
+        html = apply_csp(render_page(lang))
         if html != current:
             problems.append(rel + ": differs from generator output")
         for i, m in enumerate(re.finditer(
@@ -421,7 +448,7 @@ def main(argv):
         return check_mode()
     changed = []
     for lang in LANGS:
-        html = render_page(lang)
+        html = apply_csp(render_page(lang))
         rel = "index.html" if lang == "en" else lang + "/index.html"
         path = os.path.join(ROOT, rel)
         with open(path, encoding="utf-8") as f:
